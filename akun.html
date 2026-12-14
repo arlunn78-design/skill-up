@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akun SkillUp</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f7f2eb;
+      color: #292821;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: min(100%, 560px);
+      margin: 40px auto;
+      padding: 28px;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 12px 35px #30271918;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 6px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ded9d1;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #496b52;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #385640;
+    }
+
+    .logout {
+      background: #777;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .message {
+      min-height: 24px;
+      color: #a33;
+    }
+
+    .note {
+      color: #706b63;
+      line-height: 1.5;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 16px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #eee9e2;
+    }
+
+    a {
+      color: #496b52;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <a href="index.html">← Kembali ke SkillUp</a>
+
+    <!-- Halaman daftar dan login -->
+    <section id="authSection">
+      <h1>Masuk ke SkillUp</h1>
+
+      <h2>Buat akun pengguna</h2>
+      <form id="signupForm">
+        <label for="newEmail">Email</label>
+        <input
+          id="newEmail"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="contoh@email.com"
+        >
+
+        <label for="newPassword">Kata sandi</label>
+        <input
+          id="newPassword"
+          type="password"
+          required
+          minlength="6"
+          autocomplete="new-password"
+          placeholder="Minimal 6 karakter"
+        >
+
+        <button type="submit">Daftar</button>
+      </form>
+
+      <hr>
+
+      <h2>Login</h2>
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input
+          id="loginEmail"
+          type="email"
+          required
+          autocomplete="username"
+          placeholder="Email akunmu"
+        >
+
+        <label for="loginPassword">Kata sandi</label>
+        <input
+          id="loginPassword"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="Kata sandi akunmu"
+        >
+
+        <button type="submit">Masuk</button>
+      </form>
+
+      <p id="message" class="message" aria-live="polite"></p>
+
+      <p class="note">
+        Login admin demo:<br>
+        Email: <b>admin@skillup.id</b><br>
+        Kata sandi: <b>admin123</b>
+      </p>
+    </section>
+
+    <!-- Halaman pengguna -->
+    <section id="userSection" class="hidden">
+      <h1>Berhasil login!</h1>
+      <p>Selamat datang di SkillUp.</p>
+      <p>Email akunmu: <b id="userEmail"></b></p>
+      <button class="logout" type="button">Keluar</button>
+    </section>
+
+    <!-- Halaman admin -->
+    <section id="adminSection" class="hidden">
+      <h1>Dashboard Admin</h1>
+      <p class="note">Daftar email akun pengguna yang terdaftar:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Email pengguna</th>
+          </tr>
+        </thead>
+        <tbody id="userList"></tbody>
+      </table>
+
+      <button class="logout" type="button">Keluar</button>
+    </section>
+  </main>
+
+  <script>
+    const ADMIN_EMAIL = "admin@skillup.id";
+    const ADMIN_PASSWORD = "admin123";
+    const STORAGE_KEY = "skillup_users";
+
+    const authSection = document.getElementById("authSection");
+    const userSection = document.getElementById("userSection");
+    const adminSection = document.getElementById("adminSection");
+    const message = document.getElementById("message");
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    }
+
+    async function hashPassword(password) {
+      const data = new TextEncoder().encode(password);
+      const hash = await crypto.subtle.digest("SHA-256", data);
+
+      return Array.from(new Uint8Array(hash))
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    // Pendaftaran akun pengguna
+    document
+      .getElementById("signupForm")
+      .addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email = document
+          .getElementById("newEmail")
+          .value
+          .trim()
+          .toLowerCase();
+
+        const password = document.getElementById("newPassword").value;
+        const users = getUsers();
+
+        if (email === ADMIN_EMAIL) {
+          message.textContent = "Email tersebut tidak bisa digunakan.";
+          return;
+        }
+
+        const emailSudahTerdaftar = users.some(user => user.email === email);
+
+        if (emailSudahTerdaftar) {
+          message.textContent = "Email ini sudah terdaftar. Silakan login.";
+          return;
+        }
+
+        const passwordHash = await hashPassword(password);
+
+        users.push({
+          email: email,
+          passwordHash: passwordHash
+        });
+
+        saveUsers(users);
+
+        message.textContent = "Akun berhasil dibuat. Sekarang silakan login.";
+        this.reset();
+      });
+
+    // Login admin atau pengguna
+    document
+      .getElementById("loginForm")
+      .addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email = document
+          .getElementById("loginEmail")
+          .value
+          .trim()
+          .toLowerCase();
+
+        const password = document.getElementById("loginPassword").value;
+
+        // Periksa akun admin
+        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+          bukaDashboardAdmin();
+          return;
+        }
+
+        // Periksa akun pengguna
+        const passwordHash = await hashPassword(password);
+        const user = getUsers().find(account =>
+          account.email === email &&
+          account.passwordHash === passwordHash
+        );
+
+        if (!user) {
+          message.textContent = "Email atau kata sandi salah.";
+          return;
+        }
+
+        authSection.classList.add("hidden");
+        userSection.classList.remove("hidden");
+        document.getElementById("userEmail").textContent = user.email;
+      });
+
+    function bukaDashboardAdmin() {
+      authSection.classList.add("hidden");
+      adminSection.classList.remove("hidden");
+
+      const userList = document.getElementById("userList");
+      userList.replaceChildren();
+
+      const users = getUsers();
+
+      if (users.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 2;
+        cell.textContent = "Belum ada akun pengguna.";
+        row.appendChild(cell);
+        userList.appendChild(row);
+        return;
+      }
+
+      users.forEach((user, index) => {
+        const row = document.createElement("tr");
+        const numberCell = document.createElement("td");
+        const emailCell = document.createElement("td");
+
+        numberCell.textContent = index + 1;
+        emailCell.textContent = user.email;
+
+        row.append(numberCell, emailCell);
+        userList.appendChild(row);
+      });
+    }
+
+    // Tombol keluar
+    document.querySelectorAll(".logout").forEach(button => {
+      button.addEventListener("click", function() {
+        location.reload();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkillUp adalah ruang belajar untuk mengembangkan keterampilan dan potensi diri.">
+    <title>SkillUp | Your Space to Grow</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+
+    <style>
+        body.belum-login > header,
+        body.belum-login > main,
+        body.belum-login > footer {
+            display: none !important;
+        }
+
+        #loginAwal {
+            box-sizing: border-box;
+            width: min(92%, 440px);
+            margin: 35px auto;
+            padding: 30px;
+            border-radius: 24px;
+            background: linear-gradient(145deg, #fffdf8, #f8eee9);
+            color: #332e2a;
+            font-family: "DM Sans", Arial, sans-serif;
+            box-shadow: 0 14px 40px #56453420;
+        }
+
+        #loginAwal h1 {
+            margin: 0 0 6px;
+            font-family: "Playfair Display", Georgia, serif;
+        }
+
+        #loginAwal p {
+            line-height: 1.5;
+        }
+
+        #loginAwal label {
+            display: block;
+            margin: 13px 0 6px;
+            font-weight: 600;
+        }
+
+        #loginAwal input,
+        #loginAwal textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #e4d8cc;
+            border-radius: 11px;
+            background: white;
+            font: inherit;
+        }
+
+        #loginAwal textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        #loginAwal button,
+        #profilSkillUp button {
+            margin-top: 15px;
+            padding: 11px 17px;
+            border: 0;
+            border-radius: 12px;
+            background: #496b52;
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #loginAwal button:hover,
+        #profilSkillUp button:hover {
+            background: #385640;
+        }
+
+        #pesanLogin {
+            min-height: 20px;
+            color: #a33;
+        }
+
+        #profilSkillUp {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 5%;
+            background: #fffaf3;
+            font-family: "DM Sans", Arial, sans-serif;
+        }
+
+        #profilSkillUp[hidden] {
+            display: none !important;
+        }
+
+        #fotoProfilSkillUp {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e9d9c8;
+        }
+
+        #profilSkillUp button {
+            margin-left: auto;
+        }
+    </style>
+</head>
+
+<body class="belum-login">
+
+    <section id="loginAwal">
+        <div id="formAkun">
+            <h1>✿ SkillUp</h1>
+            <p>Buat identitasmu, lalu mulai perjalanan belajar.</p>
+
+            <h2>Buat identitas</h2>
+
+            <form id="formIdentitas">
+                <label for="namaIdentitas">Nama</label>
+                <input id="namaIdentitas" type="text" autocomplete="name" required>
+
+                <label for="kelasIdentitas">Kelas</label>
+                <input id="kelasIdentitas" type="text" placeholder="Contoh: 10A" required>
+
+                <label for="bioIdentitas">Tentang kamu</label>
+                <textarea id="bioIdentitas" placeholder="Ceritakan sedikit tentang dirimu"></textarea>
+
+                <label for="fotoIdentitas">Foto profil (opsional)</label>
+                <input id="fotoIdentitas" type="file" accept="image/*">
+
+                <button type="submit">Mulai belajar →</button>
+            </form>
+
+            <p id="pesanLogin" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <div id="profilSkillUp" hidden>
+        <img id="fotoProfilSkillUp" alt="Foto profil">
+        <div>
+            <strong id="namaProfilSkillUp"></strong><br>
+            <span id="kelasProfilSkillUp"></span><br>
+            <span id="bioProfilSkillUp"></span>
+        </div>
+        <button
+            type="button"
+            onclick="localStorage.removeItem('skillupCurrentUser'); location.reload()"
+        >
+            Keluar
+        </button>
+    </div>
+
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-symbol">S.</span>
+                <span>SkillUp</span>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false">
+                ☰
+            </button>
+
+            <nav class="nav-menu" id="navMenu">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#classes" class="nav-link">Classes</a>
+                <a href="#challenge" class="nav-link">Challenge</a>
+                <a href="#progress" class="nav-link">My Progress</a>
+                <a href="pages/profile.html" class="nav-link">My Profile</a>
+            </nav>
+
+            <a href="#classes" class="nav-button">Start Learning ↗</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <p class="eyebrow">YOUR SPACE TO GROW</p>
+
+                    <h1>
+                        Small Steps,<br>
+                        <span>Big Dreams.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Setiap orang punya potensi untuk berkembang.
+                        Yuk, temukan skill baru, asah kemampuan,
+                        dan persiapkan dirimu untuk masa depan!
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a href="#classes" class="primary-button">Explore Classes →</a>
+                        <a href="#about" class="secondary-button">Discover More</a>
+                    </div>
+
+                    <div class="hero-note">
+                        <span class="note-star">✳</span>
+                        Learn something new every day.
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="hero-image">
+                        <img
+                            src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1000&auto=format&fit=crop&q=85"
+                            alt="Pelajar sedang belajar bersama"
+                            style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;"
+                        >
+                    </div>
+
+                    <div class="floating-card">
+                        <span class="floating-icon">✦</span>
+                        <div>
+                            <strong>Keep Growing!</strong>
+                            <p>Your journey starts here.</p>
+                        </div>
+                    </div>
+
+                    <div class="decor-circle"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="statistics">
+            <div class="container statistics-container">
+                <div class="stat-item">
+                    <h2>04</h2>
+                    <p>Learning Categories</p>
+                </div>
+                <div class="stat-item">
+                    <h2>∞</h2>
+                    <p>Possibilities to Grow</p>
+                </div>
+                <div class="stat-item">
+                    <h2>01</h2>
+                    <p>Step to Start</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section about-section" id="about">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">GET TO KNOW US</p>
+                    <h2>A little space for your <span>big potential.</span></h2>
+                    <p>
+                        SkillUp hadir sebagai ruang belajar bagi siswa
+                        untuk mengenali potensi, meningkatkan kemampuan,
+                        dan mengembangkan diri melalui proses belajar
+                        yang menyenangkan.
+                    </p>
+                </div>
+
+                <div class="about-cards">
+                    <article class="about-card">
+                        <span class="card-number">01</span>
+                        <div class="about-icon">✎</div>
+                        <h3>Learn</h3>
+                        <p>
+                            Pelajari hal baru melalui materi yang mudah
+                            dipahami dan relevan dengan kehidupan siswa.
+                        </p>
+                    </article>
+
+                    <article class="about-card">
+                        <span class="card-number">02</span>
+                        <div class="about-icon">✧</div>
+                        <h3>Practice</h3>
+                        <p>
+                            Asah kemampuan melalui latihan, kuis,
+                            dan tantangan sederhana.
+                        </p>
+                    </article>
+
+                    <article class="about-card">
+                        <span class="card-number">03</span>
+                        <div class="about-icon">↗</div>
+                        <h3>Grow</h3>
+                        <p>
+                            Kembangkan potensi diri dan bangun
+                            kepercayaan diri untuk masa depan.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section classes-section" id="classes">
+            <div class="container">
+                <div class="section-top">
+                    <div>
+                        <p class="eyebrow">FIND YOUR INTEREST</p>
+                        <h2>Explore Your <span>Skills.</span></h2>
+                        <p class="section-description">
+                            Temukan kemampuan yang ingin kamu kembangkan.
+                        </p>
+                    </div>
+                    <span class="section-label">01 — 04</span>
+                </div>
+
+                <div class="class-grid">
+                    <article class="class-card">
+                        <div class="class-image pink-image">
+                            <img
+                                src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=700&auto=format&fit=crop&q=85"
+                                alt="Kegiatan public speaking"
+                                style="width:100%;height:100%;object-fit:cover;display:block;"
+                            >
+                        </div>
+                        <div class="class-info">
+                            <span class="class-category">COMMUNICATION</span>
+                            <h3>Public Speaking</h3>
+                            <p>
+                                Belajar berbicara dengan percaya diri
+                                dan menyampaikan ide dengan baik.
+                            </p>
+                            <a href="pages/kelas.html?kelas=public-speaking">Explore Class ↗</a>
+                        </div>
+                    </article>
+
+                    <article class="class-card">
+                        <div class="class-image cream-image">
+                            <img
+                                src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=700&auto=format&fit=crop&q=85"
+                                alt="Pelajar bekerja sama dalam tim"
+                                style="width:100%;height:100%;object-fit:cover;display:block;"
+                            >
+                        </div>
+                        <div class="class-info">
+                            <span class="class-category">SELF DEVELOPMENT</span>
+                            <h3>Leadership</h3>
+                            <p>
+                                Kenali potensi kepemimpinan dan belajar
+                                bekerja sama dalam tim.
+                            </p>
+                            <a href="pages/kelas.html?kelas=leadership">Explore Class ↗</a>
+                        </div>
+                    </article>
+
+                    <article class="class-card">
+                        <div class="class-image mauve-image">
+                            <img
+                                src="https://images.unsplash.com/photo-1533750349088-cd871a92f312?w=700&auto=format&fit=crop&q=85"
+                                alt="Aktivitas kreatif membuat konten"
+                                style="width:100%;height:100%;object-fit:cover;display:block;"
+                            >
+                        </div>
+                        <div class="class-info">
+                            <span class="class-category">CREATIVITY</span>
+                            <h3>Content Creator</h3>
+                            <p>
+                                Kembangkan kreativitas dan belajar
+                                membuat konten yang menarik.
+                            </p>
+                            <a href="pages/kelas.html?kelas=content-creator">Explore Class ↗</a>
+                        </div>
+                    </article>
+
+                    <article class="class-card">
+                        <div class="class-image beige-image">
+                            <img
+                                src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=700&auto=format&fit=crop&q=85"
+                                alt="Meja kerja untuk belajar dan produktivitas"
+                                style="width:100%;height:100%;object-fit:cover;display:block;"
+                            >
+                        </div>
+                        <div class="class-info">
+                            <span class="class-category">PRODUCTIVITY</span>
+                            <h3>Time Management</h3>
+                            <p>
+                                Atur waktu dengan lebih efektif
+                                dan bangun kebiasaan produktif.
+                            </p>
+                            <a href="pages/kelas.html?kelas=time-management">Explore Class ↗</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="challenge-section" id="challenge">
+            <div class="container challenge-container">
+                <div>
+                    <p class="eyebrow">A LITTLE CHALLENGE</p>
+                    <h2>
+                        Don't just learn it.<br>
+                        <span>Make it happen.</span>
+                    </h2>
+                    <p>
+                        Setiap langkah kecil punya arti.
+                        Mulai tantanganmu dan buktikan perkembanganmu!
+                    </p>
+                    <a href="pages/challenge.html" class="primary-button">
+                        Start Your Challenge →
+                    </a>
+                </div>
+
+                <div class="challenge-decoration">
+                    <span>✳</span>
+                    <p>GROW AT<br>YOUR OWN<br>PACE.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section progress-section" id="progress">
+            <div class="container progress-container">
+                <div class="progress-text">
+                    <p class="eyebrow">YOUR JOURNEY</p>
+                    <h2>Every step <span>counts.</span></h2>
+                    <p>
+                        Perkembangan tidak selalu tentang seberapa cepat
+                        kamu sampai, tetapi tentang seberapa konsisten
+                        kamu melangkah.
+                    </p>
+                    <a href="pages/kelas.html" class="text-link">Continue Learning ↗</a>
+                </div>
+
+                <div class="progress-card">
+                    <div class="progress-card-top">
+                        <div>
+                            <span class="progress-label">MY PROGRESS</span>
+                            <h3>Your Learning Journey</h3>
+                        </div>
+                        <span class="progress-star">✦</span>
+                    </div>
+
+                    <div class="progress-circle" id="progressCircle">
+                        <div class="circle-inner">
+                            <strong id="progressNumber">0%</strong>
+                            <span>Completed</span>
+                        </div>
+                    </div>
+
+                    <p class="progress-message" id="progressDescription">
+                        Your journey is just beginning!
+                    </p>
+
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill" id="progressBar"></div>
+                    </div>
+
+                    <p class="progress-small">Keep learning, keep growing.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="quote-section">
+            <div class="container quote-container">
+                <span class="quote-symbol">“</span>
+                <h2>
+                    Growth begins when you decide
+                    to take the first step.
+                </h2>
+                <p>YOUR JOURNEY, YOUR STORY.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-symbol">S.</span>
+                    <span>SkillUp</span>
+                </a>
+                <p>
+                    Your space to learn, practice,
+                    and grow into your best self.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <h4>Explore</h4>
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#classes">Classes</a>
+                <a href="#challenge">Challenge</a>
+            </div>
+
+            <div class="footer-links">
+                <h4>More</h4>
+                <a href="#progress">My Progress</a>
+                <a href="pages/lomba.html">Competition Info</a>
+                <a href="admin/dashboard.html">Admin</a>
+            </div>
+        </div>
+
+        <div class="container footer-bottom">
+            <p>© 2026 SkillUp. Learn, Practice, Grow.</p>
+            <p>Made for your growth ♡</p>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const KEY_USERS = "skillupUsers";
+            const KEY_ACTIVE_USER = "skillupCurrentUser";
+            const KEY_PROGRESS = "skillupProgress";
+            const pesanLogin = document.getElementById("pesanLogin");
+
+            let akunCadangan = [];
+            let userAktif = "";
+            let progresTerakhir = null;
+
+            function ambilAkun() {
+                try {
+                    const data = JSON.parse(
+                        localStorage.getItem(KEY_USERS) || "[]"
+                    );
+                    return Array.isArray(data) ? data : [];
+                } catch {
+                    return akunCadangan;
+                }
+            }
+
+            function simpanAkun(daftar) {
+                akunCadangan = daftar;
+                try {
+                    localStorage.setItem(KEY_USERS, JSON.stringify(daftar));
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+
+            function idBaru() {
+                if (
+                    window.crypto &&
+                    typeof window.crypto.randomUUID === "function"
+                ) {
+                    return window.crypto.randomUUID();
+                }
+
+                return "user-" + Date.now() + "-" +
+                    Math.random().toString(16).slice(2);
+            }
+
+            function semuaProgres() {
+                try {
+                    const data = JSON.parse(
+                        localStorage.getItem(KEY_PROGRESS) || "{}"
+                    );
+                    return data && typeof data === "object" ? data : {};
+                } catch {
+                    return {};
+                }
+            }
+
+            function muatProgres(id) {
+                userAktif = String(id || "");
+                const data = semuaProgres();
+                const persen = Math.max(
+                    0,
+                    Math.min(100, Number(data[userAktif]) || 0)
+                );
+
+                progresTerakhir = persen;
+                document.getElementById("progressNumber").textContent =
+                    persen + "%";
+                document.getElementById("progressBar").style.width =
+                    persen + "%";
+            }
+
+            function simpanProgres(id, persen) {
+                if (!id) return;
+
+                const data = semuaProgres();
+                data[id] = Math.max(
+                    0,
+                    Math.min(100, Number(persen) || 0)
+                );
+
+                try {
+                    localStorage.setItem(KEY_PROGRESS, JSON.stringify(data));
+                } catch (error) {
+                    console.warn("Progres tidak dapat disimpan.", error);
+                }
+            }
+
+            const angkaProgres = document.getElementById("progressNumber");
+
+            if (angkaProgres && window.MutationObserver) {
+                new MutationObserver(() => {
+                    if (!userAktif) return;
+
+                    const persen = parseInt(angkaProgres.textContent, 10);
+                    if (Number.isNaN(persen) || persen === progresTerakhir) {
+                        return;
+                    }
+
+                    progresTerakhir = Math.max(0, Math.min(100, persen));
+                    simpanProgres(userAktif, progresTerakhir);
+                }).observe(angkaProgres, {
+                    childList: true,
+                    characterData: true,
+                    subtree: true
+                });
+            }
+
+            function masukKeSkillUp(akun) {
+                const id = String(akun.id || "");
+
+                try {
+                    localStorage.setItem(KEY_ACTIVE_USER, id);
+                } catch (error) {
+                    console.warn("Identitas tidak bisa disimpan di browser.", error);
+                }
+
+                muatProgres(id);
+                document.body.classList.remove("belum-login");
+                document.getElementById("loginAwal")?.remove();
+                document.getElementById("profilSkillUp").hidden = false;
+
+                document.getElementById("namaProfilSkillUp").textContent =
+                    akun.nama || "Pengguna";
+                document.getElementById("kelasProfilSkillUp").textContent =
+                    "Kelas: " + (akun.kelas || "-");
+                document.getElementById("bioProfilSkillUp").textContent =
+                    akun.bio || "";
+
+                const foto = document.getElementById("fotoProfilSkillUp");
+
+                foto.src = akun.foto || "data:image/svg+xml," +
+                    encodeURIComponent(
+                        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#eadccf"/><text x="50%" y="58%" text-anchor="middle" font-size="48">☺</text></svg>'
+                    );
+
+                window.location.hash = "#home";
+            }
+
+            function ubahFotoJadiKecil(file) {
+                return new Promise((resolve, reject) => {
+                    if (!file || !file.type.startsWith("image/")) {
+                        resolve("");
+                        return;
+                    }
+
+                    const pembaca = new FileReader();
+
+                    pembaca.onerror = () =>
+                        reject(new Error("Foto tidak dapat dibaca."));
+
+                    pembaca.onload = () => {
+                        const gambar = new Image();
+
+                        gambar.onerror = () =>
+                            reject(new Error("File foto tidak valid."));
+
+                        gambar.onload = () => {
+                            const skala = Math.min(
+                                300 / gambar.width,
+                                300 / gambar.height,
+                                1
+                            );
+
+                            const canvas = document.createElement("canvas");
+                            canvas.width = Math.max(
+                                1,
+                                Math.round(gambar.width * skala)
+                            );
+                            canvas.height = Math.max(
+                                1,
+                                Math.round(gambar.height * skala)
+                            );
+
+                            const konteks = canvas.getContext("2d");
+
+                            if (!konteks) {
+                                reject(new Error("Foto tidak dapat diproses."));
+                                return;
+                            }
+
+                            konteks.drawImage(
+                                gambar,
+                                0,
+                                0,
+                                canvas.width,
+                                canvas.height
+                            );
+
+                            resolve(canvas.toDataURL("image/jpeg", 0.7));
+                        };
+
+                        gambar.src = pembaca.result;
+                    };
+
+                    pembaca.readAsDataURL(file);
+                });
+            }
+
+            document
+                .getElementById("formIdentitas")
+                .addEventListener("submit", async event => {
+                    event.preventDefault();
+                    pesanLogin.textContent = "";
+
+                    const nama =
+                        document.getElementById("namaIdentitas").value.trim();
+                    const kelas =
+                        document.getElementById("kelasIdentitas").value.trim();
+                    const bio =
+                        document.getElementById("bioIdentitas").value.trim();
+                    const fileFoto =
+                        document.getElementById("fotoIdentitas").files[0];
+
+                    if (!nama || !kelas) {
+                        pesanLogin.textContent =
+                            "Isi nama dan kelas terlebih dahulu.";
+                        return;
+                    }
+
+                    let foto = "";
+
+                    if (fileFoto) {
+                        try {
+                            foto = await ubahFotoJadiKecil(fileFoto);
+                        } catch {
+                            pesanLogin.textContent =
+                                "Foto tidak bisa dibaca. Pilih foto lain atau kosongkan foto.";
+                            return;
+                        }
+                    }
+
+                    const akun = {
+                        id: idBaru(),
+                        nama,
+                        kelas,
+                        bio,
+                        foto
+                    };
+
+                    const daftar = ambilAkun();
+                    daftar.push(akun);
+
+                    if (!simpanAkun(daftar)) {
+                        pesanLogin.textContent =
+                            "Penyimpanan browser tidak tersedia. Identitas ini hanya berlaku selama halaman terbuka.";
+                        akunCadangan = daftar;
+                    }
+
+                    masukKeSkillUp(akun);
+                });
+
+            function pulihkanIdentitas() {
+                let id = "";
+
+                try {
+                    id = localStorage.getItem(KEY_ACTIVE_USER) || "";
+                } catch {
+                    return;
+                }
+
+                if (!id) return;
+
+                const akun = ambilAkun().find(
+                    user => String(user.id || "") === id
+                );
+
+                if (akun) masukKeSkillUp(akun);
+            }
+
+            pulihkanIdentitas();
+        })();
+    </script>
+</body>
+</html>
